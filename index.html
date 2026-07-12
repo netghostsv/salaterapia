@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Terapia - Control de Cobros</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1f2937">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="phone-frame">
+        <!-- App Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-icon">🌿</span>
+                <div>
+                    <h1>Sala Terapia</h1>
+                    <p id="current-date-label">Sábado, 11 de Julio</p>
+                </div>
+            </div>
+            <div class="header-action">
+                <span class="status-badge status-open" id="daily-status-badge">Abierto</span>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="app-content">
+            <!-- VIEW: DASHBOARD -->
+            <section id="view-dashboard" class="app-view active">
+                <h2 class="view-title">Resumen General</h2>
+                
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <span class="stat-icon">💰</span>
+                        <div class="stat-info">
+                            <span class="stat-value" id="dash-recaudado-hoy">$0.00</span>
+                            <span class="stat-label">Caja Hoy</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">👥</span>
+                        <div class="stat-info">
+                            <span class="stat-value" id="dash-asistencia-hoy">0 / 0</span>
+                            <span class="stat-label">Asistencias</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-stats">
+                    <div class="stat-card accent">
+                        <span class="stat-icon">🍽️</span>
+                        <div class="stat-info">
+                            <span class="stat-value" id="dash-cenas-pendientes">0</span>
+                            <span class="stat-label">Cenas Pendientes</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h3>Acciones Rápidas</h3>
+                    <div class="action-grid">
+                        <button class="action-btn" onclick="switchView('attendance')">
+                            <span>📅</span> Registrar Asistencia
+                        </button>
+                        <button class="action-btn" onclick="switchView('dinner')">
+                            <span>🍽️</span> Control Cenas
+                        </button>
+                        <button class="action-btn" onclick="openPatientModal()">
+                            <span>👤</span> Nuevo Paciente
+                        </button>
+                        <button class="action-btn" onclick="switchView('history')">
+                            <span>📊</span> Ver Reportes
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: ATTENDANCE -->
+            <section id="view-attendance" class="app-view">
+                <div class="view-header-inline">
+                    <h2 class="view-title">Control Diario</h2>
+                    <span class="date-selector" id="attendance-date-selector">Hoy</span>
+                </div>
+                
+                <div class="search-bar-container">
+                    <input type="text" id="search-attendance" placeholder="Buscar paciente..." oninput="renderAttendanceList()">
+                </div>
+
+                <div class="summary-stripe">
+                    <span>Monto Estimado: <strong id="attendance-total-monto">$0.00</strong></span>
+                    <span>Asistencias: <strong id="attendance-ratio">0/0</strong></span>
+                </div>
+
+                <div class="list-container" id="attendance-list">
+                    <!-- Dynamic List of Patients for Daily Attendance -->
+                </div>
+
+                <div class="action-footer">
+                    <button class="btn btn-primary btn-block" id="btn-close-daily-box" onclick="closeDailyCashBox()">
+                        🔒 Cerrar Caja Diaria
+                    </button>
+                </div>
+            </section>
+
+            <!-- VIEW: WEEKLY DINNER -->
+            <section id="view-dinner" class="app-view">
+                <div class="view-header-inline">
+                    <h2 class="view-title">Cenas de la Semana</h2>
+                    <span class="week-label" id="dinner-week-label">Semana 28</span>
+                </div>
+
+                <div class="summary-stripe dinner-stripe">
+                    <span>Recaudado Cenas: <strong id="dinner-total-monto">$0.00</strong></span>
+                    <span>Caja Semanal: <span class="badge" id="dinner-closure-badge">Abierta</span></span>
+                </div>
+
+                <!-- Tabs/Dividers for Dinner states -->
+                <div class="dinner-sections">
+                    <div class="section-block">
+                        <h3 class="section-title text-pending">Pendientes de Pago (<span id="count-pending-dinner">0</span>)</h3>
+                        <div class="list-container" id="dinner-pending-list">
+                            <!-- Dynamic pending list -->
+                        </div>
+                    </div>
+
+                    <div class="section-block">
+                        <h3 class="section-title text-paid">Ya Pagados (<span id="count-paid-dinner">0</span>)</h3>
+                        <div class="list-container" id="dinner-paid-list">
+                            <!-- Dynamic paid list -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-footer">
+                    <button class="btn btn-secondary btn-block" id="btn-close-weekly-box" onclick="closeWeeklyCashBox()">
+                        🔒 Cerrar Caja Semanal (Cenas)
+                    </button>
+                </div>
+            </section>
+
+            <!-- VIEW: PATIENTS CRUD -->
+            <section id="view-patients" class="app-view">
+                <div class="view-header-inline">
+                    <h2 class="view-title">Pacientes</h2>
+                    <button class="btn btn-icon btn-primary" onclick="openPatientModal()">+</button>
+                </div>
+
+                <div class="search-bar-container">
+                    <input type="text" id="search-patients" placeholder="Buscar paciente..." oninput="renderPatientsList()">
+                </div>
+
+                <div class="list-container" id="patients-list">
+                    <!-- Dynamic list of patients -->
+                </div>
+            </section>
+
+            <!-- VIEW: HISTORY / CLOSURES -->
+            <section id="view-history" class="app-view">
+                <h2 class="view-title">Historial de Cierres</h2>
+                
+                <div class="history-toggle">
+                    <button class="toggle-tab active" id="btn-hist-daily" onclick="toggleHistoryView('daily')">Cierres Diarios</button>
+                    <button class="toggle-tab" id="btn-hist-weekly" onclick="toggleHistoryView('weekly')">Cierres Semanales</button>
+                </div>
+
+                <div class="list-container" id="history-list">
+                    <!-- Dynamic closures list -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="app-nav">
+            <button class="nav-item active" onclick="switchView('dashboard')" id="nav-dashboard">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text">Inicio</span>
+            </button>
+            <button class="nav-item" onclick="switchView('attendance')" id="nav-attendance">
+                <span class="nav-icon">📅</span>
+                <span class="nav-text">Diario</span>
+            </button>
+            <button class="nav-item" onclick="switchView('dinner')" id="nav-dinner">
+                <span class="nav-icon">🍽️</span>
+                <span class="nav-text">Cenas</span>
+            </button>
+            <button class="nav-item" onclick="switchView('patients')" id="nav-patients">
+                <span class="nav-icon">👥</span>
+                <span class="nav-text">Pacientes</span>
+            </button>
+            <button class="nav-item" onclick="switchView('history')" id="nav-history">
+                <span class="nav-icon">📜</span>
+                <span class="nav-text">Cierres</span>
+            </button>
+        </nav>
+
+        <!-- Patient Modal Form (Add / Edit) -->
+        <div class="modal-overlay" id="patient-modal">
+            <div class="modal-card">
+                <h3 id="modal-title">Nuevo Paciente</h3>
+                <form id="patient-form" onsubmit="savePatient(event)">
+                    <input type="hidden" id="patient-id">
+                    
+                    <div class="form-group">
+                        <label for="patient-name">Nombre Completo</label>
+                        <input type="text" id="patient-name" required placeholder="Ej. Juan Pérez">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tarifa de Terapia Diaria</label>
+                        <div class="fee-selector">
+                            <label class="fee-option">
+                                <input type="radio" name="patient-fee" value="3" checked>
+                                <span>$3</span>
+                            </label>
+                            <label class="fee-option">
+                                <input type="radio" name="patient-fee" value="4">
+                                <span>$4</span>
+                            </label>
+                            <label class="fee-option">
+                                <input type="radio" name="patient-fee" value="5">
+                                <span>$5</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group row-group">
+                        <label for="patient-dinner">Inscrito en Servicio de Cena ($5/sem)</label>
+                        <label class="switch">
+                            <input type="checkbox" id="patient-dinner">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-flat" onclick="closePatientModal()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script File -->
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(reg => console.log('Service Worker registrado con éxito:', reg.scope))
+                    .catch(err => console.error('Error al registrar el Service Worker:', err));
+            });
+        }
+    </script>
+</body>
+</html>
